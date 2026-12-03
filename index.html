@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -299,17 +298,55 @@ footer {
 </footer>
 
 <script>
+var SUPABASE_URL = "https://lslwyttsqufxlwshqnze.supabase.co";
+var SUPABASE_KEY = "sb_publishable_eZ6pFQmvadxGmCupT4uyQw_FfzqrIrc";
+
 document.getElementById("eventForm")
-.addEventListener("submit", function(e) {
+.addEventListener("submit", async function(e) {
 
     e.preventDefault();
 
-    let code = document.getElementById("eventCode")
-    .value.trim();
+    var code = document.getElementById("eventCode")
+        .value.trim();
+    var box = document.getElementById("message");
 
-    if(code) {
-        document.getElementById("message").innerText =
-        "Event connection will be available soon!";
+    if (!code) {
+        return;
+    }
+
+    box.textContent = "Checking... / ચકાસી રહ્યા છીએ...";
+
+    try {
+        var res = await fetch(
+            SUPABASE_URL + "/rest/v1/rpc/check_event",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_KEY
+                },
+                body: JSON.stringify({ event_code: code })
+            }
+        );
+
+        if (!res.ok) {
+            throw new Error("Request failed");
+        }
+
+        var data = await res.json();
+
+        if (data.length > 0) {
+            box.textContent =
+                "Event found: " + data[0].event_name +
+                " ✓ / ઇવેન્ટ મળી ગઈ!";
+        } else {
+            box.textContent =
+                "Invalid Event Code. / Event Code ખોટો છે.";
+        }
+
+    } catch (err) {
+        box.textContent =
+            "Something went wrong. Try again. / કંઈક ભૂલ થઈ, ફરી પ્રયાસ કરો.";
     }
 
 });
