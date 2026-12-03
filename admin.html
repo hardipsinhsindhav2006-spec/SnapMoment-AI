@@ -35,6 +35,12 @@
 
 <div class="card hidden" id="dashBox">
   <p id="welcome"></p>
+  <label for="evName">New Event Name / ઇવેન્ટનું નામ</label>
+  <input id="evName" type="text" placeholder="e.g. Rahul weds Priya">
+  <button id="createBtn">Create Event</button>
+  <div id="evMsg"></div>
+  <h3 style="color:#d4af37;margin-top:22px">My Events</h3>
+  <div id="evList"></div>
   <button id="logoutBtn">Logout</button>
 </div>
 
@@ -46,13 +52,44 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const msg = document.getElementById("msg");
 const loginBox = document.getElementById("loginBox");
 const dashBox = document.getElementById("dashBox");
-
 function showDash(user){
   loginBox.classList.add("hidden");
   dashBox.classList.remove("hidden");
   document.getElementById("welcome").textContent = "Logged in: " + user.email;
+  loadEvents();
+}
+function makeCode(){
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let c = "";
+  for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
+  return c;
 }
 
+async function loadEvents(){
+  const { data, error } = await sb.from("events").select("code,name,created_at").order("created_at", { ascending: false });
+  const list = document.getElementById("evList");
+  list.innerHTML = "";
+  if (error) { list.textContent = "Error: " + error.message; return; }
+  if (!data.length) { list.textContent = "No events yet."; return; }
+  data.forEach(e => {
+    const d = document.createElement("div");
+    d.style.cssText = "padding:10px;margin-top:8px;border:1px solid #444;border-radius:8px";
+    d.textContent = e.name + "  |  Code: " + e.code;
+    list.appendChild(d);
+  });
+}
+
+document.getElementById("createBtn").onclick = async () => {
+  const m = document.getElementById("evMsg");
+  const name = document.getElementById("evName").value.trim();
+  if (!name) { m.className = "err"; m.textContent = "Please enter event name."; return; }
+  m.className = ""; m.textContent = "Please wait...";
+  const { error } = await sb.from("events").insert({ code: makeCode(), name: name });
+  if (error) { m.className = "err"; m.textContent = "Error: " + error.message; return; }
+  m.className = "ok"; m.textContent = "Event created!";
+  document.getElementById("evName").value = "";
+  loadEvents();
+};
 document.getElementById("loginBtn").onclick = async () => {
   msg.className = ""; msg.textContent = "Please wait...";
   const email = document.getElementById("email").value.trim();
