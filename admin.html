@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>SnapMoment Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:Arial,sans-serif;background:#0a0a0a;color:#f5f5f5;min-height:100vh;padding:20px}
@@ -75,6 +76,15 @@ async function loadEvents(){
     const d = document.createElement("div");
     d.style.cssText = "padding:10px;margin-top:8px;border:1px solid #444;border-radius:8px";
     d.textContent = e.name + "  |  Code: " + e.code;
+        const link = "https://hardipsinhsindhav2006-spec.github.io/SnapMoment-AI/?code=" + e.code;
+    const qr = qrcode(0, "M");
+    qr.addData(link);
+    qr.make();
+    const qd = document.createElement("div");
+    qd.style.cssText = "margin-top:10px;background:#fff;padding:8px;display:inline-block;border-radius:6px";
+    qd.innerHTML = qr.createImgTag(4);
+    d.appendChild(document.createElement("br"));
+    d.appendChild(qd);
     list.appendChild(d);
   });
 }
